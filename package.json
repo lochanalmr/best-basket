@@ -1,0 +1,31 @@
+{
+  "name": "best-basket",
+  "version": "1.0.0",
+  "description": "BestBasket is a Web-Based Supplier Quotation Management and Purchase Order Optimisation System for Small Retail Businesses",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server/app.js",
+    "dev": "nodemon server/app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lochanalmr/best-basket.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/lochanalmr/best-basket/issues"
+  },
+  "homepage": "https://github.com/lochanalmr/best-basket#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
