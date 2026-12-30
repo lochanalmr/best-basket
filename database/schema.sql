@@ -107,3 +107,99 @@ CREATE TABLE IF NOT EXISTS request_suppliers (
         FOREIGN KEY (supplier_id)
         REFERENCES suppliers(id)
 );
+
+
+CREATE TABLE IF NOT EXISTS plans (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    request_id INT NOT NULL,
+
+    items_cost DECIMAL(12,2) NOT NULL,
+    delivery_cost DECIMAL(12,2) NOT NULL,
+    total_cost DECIMAL(12,2) NOT NULL,
+
+    greedy_total DECIMAL(12,2),
+    single_supplier_total DECIMAL(12,2),
+
+    status ENUM('proposed', 'approved', 'rejected')
+        NOT NULL DEFAULT 'proposed',
+
+    created_by INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    approved_by INT NULL,
+    approved_at TIMESTAMP NULL,
+
+    CONSTRAINT fk_plans_request
+        FOREIGN KEY (request_id)
+        REFERENCES purchase_requests(id),
+
+    CONSTRAINT fk_plans_created_by
+        FOREIGN KEY (created_by)
+        REFERENCES users(id),
+
+    CONSTRAINT fk_plans_approved_by
+        FOREIGN KEY (approved_by)
+        REFERENCES users(id)
+);
+
+
+CREATE TABLE IF NOT EXISTS plan_items (
+    plan_id INT NOT NULL,
+    request_item_id INT NOT NULL,
+    quotation_item_id INT NOT NULL,
+
+    quantity DECIMAL(10,2) NOT NULL,
+    unit_price DECIMAL(12,2) NOT NULL,
+
+    PRIMARY KEY (plan_id, request_item_id),
+
+    CONSTRAINT fk_plan_items_plan
+        FOREIGN KEY (plan_id)
+        REFERENCES plans(id),
+
+    CONSTRAINT fk_plan_items_request_item
+        FOREIGN KEY (request_item_id)
+        REFERENCES request_items(id),
+
+    CONSTRAINT chk_plan_items_quantity
+        CHECK (quantity > 0),
+
+    CONSTRAINT chk_plan_items_unit_price
+        CHECK (unit_price >= 0)
+);
+
+
+CREATE TABLE IF NOT EXISTS purchase_orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    plan_id INT NOT NULL,
+    supplier_id INT NOT NULL,
+
+    items_total DECIMAL(12,2) NOT NULL,
+    delivery_fee DECIMAL(12,2) NOT NULL,
+    total DECIMAL(12,2) NOT NULL,
+
+    status ENUM('issued', 'received', 'cancelled')
+        NOT NULL DEFAULT 'issued',
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_purchase_orders_plan
+        FOREIGN KEY (plan_id)
+        REFERENCES plans(id),
+
+    CONSTRAINT fk_purchase_orders_supplier
+        FOREIGN KEY (supplier_id)
+        REFERENCES suppliers(id),
+
+    CONSTRAINT uq_purchase_order_plan_supplier
+        UNIQUE (plan_id, supplier_id),
+
+    CONSTRAINT chk_purchase_order_amounts
+        CHECK (
+            items_total >= 0
+            AND delivery_fee >= 0
+            AND total >= 0
+        )
+);
+
