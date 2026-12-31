@@ -1,12 +1,15 @@
 require('dotenv').config();
+const productRoutes = require('./routes/productRoutes');
 const express = require('express');
 const path = require('path');
 const pool = require('./db/connection');
 const errorHandler = require('./middleware/errorHandler');
 
+
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../client')));
+app.use('/api/products', productRoutes);
 
 app.get('/api/health', async (req, res, next) => {
   try {
