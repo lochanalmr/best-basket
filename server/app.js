@@ -4,12 +4,28 @@ const express = require('express');
 const path = require('path');
 const pool = require('./db/connection');
 const errorHandler = require('./middleware/errorHandler');
+const session = require('express-session');
+const authRoutes = require('./routes/authRoutes');
 
 
 const app = express();
 app.use(express.json());
+
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        maxAge: 1000 * 60 * 60 * 2, // 2 hours
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production'
+    }
+}));
+
 app.use(express.static(path.join(__dirname, '../client')));
 app.use('/api/products', productRoutes);
+app.use('/api/auth', authRoutes);
 
 app.get('/api/health', async (req, res, next) => {
   try {
